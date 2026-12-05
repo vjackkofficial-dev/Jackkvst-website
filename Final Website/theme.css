@@ -1,0 +1,24 @@
+/* Jackk Vst theme tokens. Dark is the default. */
+:root{--t-bg:#07070a;--t-bg-rgb:7 7 10;--t-surf:#0b0b0f;--t-surf-rgb:11 11 15;--t-surf2:#17110d;--t-fg:255 255 255;--t-hi:#fff;--t-soft:#d0d0da;--t-mint:#3fffcf;color-scheme:dark}
+html[data-theme=light]{--t-bg:#ffffff;--t-bg-rgb:255 255 255;--t-surf:#ffffff;--t-surf-rgb:255 255 255;--t-surf2:#fbf1ea;--t-fg:15 15 28;--t-hi:#111118;--t-soft:#3c3c48;--t-mint:#0a9378;
+ --bg:#ffffff;--ink:#14141a;--mute:#5d5d6b;--line:#0000001c;--hot:#ff6f3f;color-scheme:light}
+html{transition:background-color .25s}body{transition:background-color .25s,color .25s}
+.tgl{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid rgb(var(--t-fg)/.2);background:rgb(var(--t-fg)/.06);color:inherit;cursor:pointer;padding:0;flex:none;transition:.2s}
+.tgl:hover{border-color:var(--accent,#ff6f3f);color:var(--accent,#ff6f3f)}.tgl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tgl .sun{display:none}html[data-theme=light] .tgl .sun{display:block}html[data-theme=light] .tgl .moon{display:none}
+/* dark "islands": image-heavy bands keep dark tokens in light mode */
+html[data-theme=light] :is(.gh,.rl,.sgh,.lv,.ai,.pxb,.px,.dim){--t-bg:#07070a;--t-bg-rgb:7 7 10;--t-surf:#0b0b0f;--t-surf-rgb:11 11 15;--t-surf2:#17110d;--t-fg:255 255 255;--t-hi:#fff;--t-soft:#d0d0da;--t-mint:#3fffcf;--ink:#f4f4f6;--mute:#b4b4c0;--line:#ffffff22;color:#f4f4f6}
+@media(max-width:760px){header .tgl{margin-left:auto;margin-right:10px}}
+/* Reverb Pro and Pro Delay images are 1.6:1 (others 1.76:1): never crop them */
+img[src*="vjackk-reverb"],img[src*="vjackk-delay"]{object-fit:contain!important;object-position:center!important}
+[data-p] img[src*="vjackk-reverb"],[data-p] img[src*="vjackk-delay"],.bg img[src*="vjackk-reverb"],.bg img[src*="vjackk-delay"]{object-fit:cover!important}
+/* light mode: breathing room after dark image bands (they no longer fade into the page) */
+html[data-theme=light] :is(.pxb,.lv,.px,.gh,.rl,.ai)+section{padding-top:64px!important}
+html[data-theme=light] :is(.pxb,.lv,.px,.ai)+section .wrap>.feat{margin-top:0}
+/* light mode: mint / yellow accent text needs more contrast on white */
+html[data-theme=light] [style*="63, 255, 207"],html[data-theme=light] [style*="#3fffcf"]{color:#0a9378!important}
+html[data-theme=light] [style*="255, 207, 63"],html[data-theme=light] [style*="255, 176, 46"],html[data-theme=light] [style*="#ffcf3f"],html[data-theme=light] [style*="#ffb02e"]{color:#b97a00!important}
+
+/* Same page-title size on every inner page (matches the Download page title) */
+.hero h1,.ac h1,.sp h1,.ct h1,.ap h1,.lg2 h1,.vh h1,.gcc .L h1{font-size:clamp(32px,5vw,58px)!important;letter-spacing:-.035em!important;line-height:1.05!important}
+html:has(#sdt) .gh h1{font-size:clamp(32px,5vw,58px)!important;letter-spacing:-.035em!important;line-height:1.05!important}

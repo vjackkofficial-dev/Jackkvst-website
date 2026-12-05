@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Private pages carry a noindex tag and header. They are not blocked here so that
+# search engines can read that noindex instruction.
+
+Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
