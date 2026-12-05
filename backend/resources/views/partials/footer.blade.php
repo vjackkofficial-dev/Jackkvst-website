@@ -1,0 +1,1 @@
+<footer>Copyright &copy; 2026 Jackk Vst. All rights reserved. &middot; <a href="/terms-of-use">Terms of use</a> &middot; <a href="/privacy-policy">Privacy policy</a> &middot; <a href="/license-agreement">License agreement</a></footer>
