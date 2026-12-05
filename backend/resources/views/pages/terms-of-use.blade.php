@@ -171,7 +171,9 @@ header .ddp .wrap{display:block;height:auto}
 <script>
 var mb=document.getElementById('menu'),mn=document.getElementById('mnav');mb.onclick=function(){var o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 </script>
-<script src="auth.js"></script><script src="site-config.js"></script>
+<script src="auth.js"></script>@endverbatim
+@include('partials.site-config')
+@verbatim
 </body>
 </html>
 

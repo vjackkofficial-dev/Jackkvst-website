@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
@@ -125,8 +126,36 @@ class AuthController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function profile(Request $request): JsonResponse
+    {
+        $this->cleanEmail($request);
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone_cc' => ['nullable', 'string', 'max:6'],
+            'phone' => ['nullable', 'regex:/^\d{6,14}$/'],
+            'country' => ['nullable', 'string', 'max:60'],
+        ], ['phone.regex' => 'Enter a valid phone number.', 'email.unique' => 'This email is already used by another account.']);
+        $data['phone'] = ($data['phone'] ?? '') !== '' ? $data['phone'] : null;
+        $user->fill($data)->save();
+
+        return response()->json(['ok' => true, 'user' => $this->publicUser($user)]);
+    }
+
+    public function password(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', $this->passwordRule()],
+        ], ['current_password.current_password' => 'Your current password is not correct.']);
+        $request->user()->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+
+        return response()->json(['ok' => true]);
+    }
+
     private function publicUser(User $u): array
     {
-        return ['name' => $u->name, 'email' => $u->email];
+        return ['name' => $u->name, 'email' => $u->email, 'phone_cc' => $u->phone_cc, 'phone' => $u->phone, 'country' => $u->country];
     }
 }

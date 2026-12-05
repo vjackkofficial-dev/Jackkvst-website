@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Models\Setting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public pages. Old .html addresses redirect to the clean address (query kept).
@@ -20,7 +22,13 @@ Route::view('/license-agreement', 'pages.license-agreement');
 Route::view('/login', 'pages.login');
 Route::view('/madhur-de-esser-vst3', 'pages.madhur-de-esser-vst3');
 Route::view('/master-suite-rack-vst3-bundle', 'pages.master-suite-rack-vst3-bundle');
-Route::view('/my-account', 'pages.my-account')->middleware('auth');
+Route::get('/my-account', function () {
+    return view('pages.my-account', [
+        'jvUser' => auth()->user()->only(['name', 'email', 'phone_cc', 'phone', 'country']),
+        // null when the user has no plan (or it is cancelled / unpaid): the page then shows only Profile and Subscribe.
+        'jvSub' => ($s = auth()->user()->subscription) && $s->grantsAccess() ? ['status' => $s->status, 'plan' => $s->plan] : null,
+    ]);
+})->middleware('auth');
 Route::view('/ojas-vocal-presence-vst3', 'pages.ojas-vocal-presence-vst3');
 Route::view('/privacy-policy', 'pages.privacy-policy');
 Route::view('/pro-delay-vst3', 'pages.pro-delay-vst3');
@@ -47,6 +55,29 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::middleware('auth')->group(function () {
+        Route::post('/profile', [AuthController::class, 'profile']);
+        Route::post('/password', [AuthController::class, 'password'])->middleware('throttle:6,1');
+    });
     Route::post('/forgot', [AuthController::class, 'forgot'])->middleware('throttle:5,1');
     Route::post('/reset', [AuthController::class, 'reset'])->middleware('throttle:8,1');
+});
+
+// Public price/trial settings (the pages also get these inline, this is for apps and the plugin).
+Route::get('/api/config', fn () => response()->json(Setting::pricing())->header('Cache-Control', 'public, max-age=60'));
+
+// Admin panel (login required + is_admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::view('/', 'admin.index');
+    Route::get('/config', fn () => response()->json(['config' => Setting::pricing()]));
+    Route::post('/config', function (Request $request) {
+        $data = $request->validate([
+            'monthly' => ['required', 'numeric', 'min:1', 'max:1000'],
+            'yearly' => ['required', 'numeric', 'min:1', 'max:10000'],
+            'trialDays' => ['required', 'integer', 'min:0', 'max:60'],
+            'maxComputers' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        return response()->json(['ok' => true, 'config' => Setting::savePricing($data)]);
+    })->middleware('throttle:30,1');
 });

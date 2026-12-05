@@ -1,12 +1,10 @@
 /* Jackk Vst site config.
-   Reads prices/trial/computer limit saved by the admin panel (localStorage key "jv_config")
-   and updates the text on every page.
-   WHEN YOUR REAL BACKEND IS READY: replace getCfg() with a fetch('/api/config') call
-   that returns {monthly, yearly, trialDays, maxComputers}, then call apply(cfg). */
+   The server puts the current prices in window.JV_CONFIG (from the admin Settings page, same data as /api/config).
+   This file updates the price, trial and computer-limit text on the page. */
 (function(){
 var DEF={monthly:10,yearly:80,trialDays:14,maxComputers:3};
-function getCfg(){var c={};try{c=JSON.parse(localStorage.getItem('jv_config')||'{}')}catch(e){}
-  return {monthly:+c.monthly>0?+c.monthly:DEF.monthly,yearly:+c.yearly>0?+c.yearly:DEF.yearly,trialDays:(c.trialDays>=0&&c.trialDays!==''&&c.trialDays!=null)?+c.trialDays:DEF.trialDays,maxComputers:+c.maxComputers>0?+c.maxComputers:DEF.maxComputers}}
+function getCfg(){var c=window.JV_CONFIG||{};
+  return {monthly:+c.monthly>0?+c.monthly:DEF.monthly,yearly:+c.yearly>0?+c.yearly:DEF.yearly,trialDays:(c.trialDays!=null&&c.trialDays!==''&&+c.trialDays>=0)?+c.trialDays:DEF.trialDays,maxComputers:+c.maxComputers>0?+c.maxComputers:DEF.maxComputers}}
 var cfg=getCfg();
 function m(n){n=+n;return n%1?n.toFixed(2):String(n)}
 var saveAmt=cfg.monthly*12-cfg.yearly,pct=cfg.monthly>0?Math.round(saveAmt/(cfg.monthly*12)*100):0;

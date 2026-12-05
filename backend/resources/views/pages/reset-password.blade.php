@@ -193,7 +193,9 @@ document.getElementById('r1').onsubmit=function(e){e.preventDefault();var m=docu
 var q=new URLSearchParams(location.search);m.textContent='';JV.api('/auth/reset',{token:q.get('token')||'',email:q.get('email')||'',password:np.value,password_confirmation:document.getElementById('cp').value}).then(function(r){if(!r.ok){m.textContent=r.msg;return}document.getElementById('r1').classList.remove('on');document.getElementById('r2').classList.add('on')})}})();
 var mb=document.getElementById('menu'),mn=document.getElementById('mnav');mb.onclick=function(){var o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 </script>
-<script src="auth.js"></script><script src="site-config.js"></script>
+<script src="auth.js"></script>@endverbatim
+@include('partials.site-config')
+@verbatim
 </body>
 </html>
 

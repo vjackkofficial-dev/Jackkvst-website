@@ -159,7 +159,9 @@ document.querySelectorAll('.gtr').forEach(function(tr){var o=+tr.dataset.n,h='';
  for(var k=0;k<2;k++)for(var j=0;j<6;j++){var p=P[(o+j)%P.length];h+='<img src="images/stills/'+p[2]+'-still.webp" alt="" loading="lazy">'}
  tr.innerHTML=h});
 </script>
-<script src="auth.js"></script><script src="site-config.js"></script>
+<script src="auth.js"></script>@endverbatim
+@include('partials.site-config')
+@verbatim
 </body>
 </html>
 
