@@ -17,6 +17,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public function subscriptions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
     /** The newest subscription, or null when the user never started a plan. */
     public function subscription(): \Illuminate\Database\Eloquent\Relations\HasOne
     {

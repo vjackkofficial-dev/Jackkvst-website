@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
         $middleware->encryptCookies(except: ['jv_in']);
         $middleware->redirectGuestsTo(fn (Request $request) => '/login?next='.urlencode($request->path() === '/' ? '/' : '/'.$request->path()));
     })

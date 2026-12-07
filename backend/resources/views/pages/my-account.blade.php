@@ -269,6 +269,21 @@ var c=document.createElement('div');c.className='np-card';
 c.innerHTML='<h3>Subscribe to unlock every plugin</h3><p>You do not have a plan yet. Start your 14-day free trial for $0, then $10 a month. One plan, every plugin.</p><a class="bt2 main" href="/vst-plugin-subscription">Subscribe</a>';
 pr.insertBefore(c,pr.firstChild);
 })()</script>
+<script>(function(){
+var q=location.search;
+/* Back from the payment page: the plan arrives by webhook a few seconds later, so check again. */
+if(/[?&]checkout=done/.test(q)&&!window.JV_SUB){
+  var n=+(sessionStorage.getItem('jv_poll')||0);
+  var c=document.querySelector('.np-card');
+  if(c){c.querySelector('h3').textContent='Confirming your payment...';c.querySelector('p').textContent='This takes a few seconds. This page will update by itself.';var a=c.querySelector('a');if(a)a.style.display='none'}
+  if(n<8){sessionStorage.setItem('jv_poll',n+1);setTimeout(function(){location.reload()},3000)}
+  else{sessionStorage.removeItem('jv_poll');if(c){c.querySelector('h3').textContent='Still confirming';c.querySelector('p').textContent='Your payment may take a minute. Refresh this page shortly, or contact support if your plan does not appear.'}}
+}else sessionStorage.removeItem('jv_poll');
+/* Cancel subscription button (billing tab) */
+document.addEventListener('click',function(e){var b=e.target.closest('[data-p=billing] button');if(!b||!/^cancel/i.test(b.textContent.trim()))return;
+  if(!confirm('Cancel your subscription? Your plugins keep working until the end of the period you already paid for.'))return;
+  b.disabled=true;JV.api('/billing/cancel').then(function(r){if(r.ok){alert('Your subscription is cancelled. You keep access until the end of the paid period.');location.reload()}else{b.disabled=false;alert(r.msg)}})});
+})()</script>
 <script src="auth.js"></script>@endverbatim
 @include('partials.site-config')
 @verbatim

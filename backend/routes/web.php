@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\DodoWebhookController;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -80,4 +82,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
         return response()->json(['ok' => true, 'config' => Setting::savePricing($data)]);
     })->middleware('throttle:30,1');
+});
+
+// Payments (Dodo). The webhook is called by Dodo, so it has no login and no CSRF; it is protected by its signature.
+Route::post('/webhooks/dodo', [DodoWebhookController::class, 'handle']);
+Route::middleware('auth')->prefix('billing')->group(function () {
+    Route::post('/checkout', [BillingController::class, 'checkout'])->middleware('throttle:10,1');
+    Route::post('/cancel', [BillingController::class, 'cancel'])->middleware('throttle:5,1');
 });

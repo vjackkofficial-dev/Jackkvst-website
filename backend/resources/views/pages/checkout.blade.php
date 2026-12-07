@@ -172,16 +172,12 @@ header .ddp .wrap{display:block;height:auto}
 @include('partials.header', ['active' => ''])
 @verbatim
 <main><section class="ap"><div class="wrap">
-<span class="k">CHECKOUT</span><h1>Start your trial for $0.</h1><p class="lead">Review your plan, add your payment details and your 14-day free trial begins. Nothing is charged today.</p>
+<span class="k">CHECKOUT</span><h1>Start your trial for $0.</h1><p class="lead">Review your plan, continue to our secure payment page and your 14-day free trial begins. Nothing is charged today.</p>
 <div class="ckg" id="ckg"><div>
 <div class="cd" id="acc"><h3><i>1</i>Your account</h3><div id="accin" style="display:none;color:var(--mute);margin-top:8px">You are signed in. <a class="lk" href="/my-account">My Account</a></div>
 <div id="accout"><label class="fl" for="em">Email</label><input class="fi" id="em" type="email" placeholder="you@example.com" autocomplete="email"><label class="fl" for="pw1">Create a password</label><input class="fi" id="pw1" type="password" placeholder="At least 8 characters" autocomplete="new-password"><p class="sec">Already have an account? <a class="lk" id="lgl" href="/login">Log in</a></p></div></div>
 <div class="cd"><h3><i>2</i>Choose your plan</h3><div class="pl" id="pl"><label class="on"><input type="radio" name="pl" value="monthly" checked><div><b>Monthly</b><small>Cancel any time</small></div><div><b>$10</b> / month</div></label><label><input type="radio" name="pl" value="yearly"><div><b>Yearly</b><small>$6.67 a month</small></div><div><b>$80</b> / year<span class="sv">Save 33%</span></div></label></div></div>
-<div class="cd"><h3><i>3</i>Payment details</h3><p class="sec" style="margin-top:2px">Your card is only charged on day 14, and only if you do not cancel.</p>
-<label class="fl" for="cn">Card number</label><div class="cardbox"><input class="fi" id="cn" inputmode="numeric" placeholder="1234 1234 1234 1234" autocomplete="cc-number" maxlength="19"><span class="lock">&#128274;</span></div>
-<div class="fr2"><div><label class="fl" for="ex">Expiry</label><input class="fi" id="ex" inputmode="numeric" placeholder="MM / YY" autocomplete="cc-exp" maxlength="7"></div><div><label class="fl" for="cv">CVC</label><input class="fi" id="cv" inputmode="numeric" placeholder="123" autocomplete="cc-csc" maxlength="4"></div></div>
-<label class="fl" for="nm">Name on card</label><input class="fi" id="nm" placeholder="Full name" autocomplete="cc-name">
-<label class="fl" for="co">Country</label><select class="fi" id="co"><option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>Other</option></select></div>
+<div class="cd"><h3><i>3</i>Payment</h3><p class="sec" style="margin-top:2px">On the next step you enter your card on our secure payment partner's page. We never see or store your card details. Your card is only charged when your free trial ends, and only if you do not cancel.</p></div>
 </div>
 <aside class="sm3"><h3>Order summary</h3>
 <div class="pi"><img src="images/stills/master-suite-rack-still.webp" alt=""><div><b>Jackk Vst Subscription</b><small>All plugins, Windows and macOS</small></div></div>
@@ -200,13 +196,15 @@ function setp(v){q=v;[].forEach.call(document.querySelectorAll('#pl label'),func
 [].forEach.call(document.querySelectorAll('#pl input'),function(i){i.onchange=function(){setp(i.value)}});setp(q);
 var li=window.JV&&JV.loggedIn;document.getElementById('accin').style.display=li?'block':'none';document.getElementById('accout').style.display=li?'none':'block';
 document.getElementById('lgl').href='login.html?next='+encodeURIComponent('checkout.html?plan='+q);
-document.getElementById('cn').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim()};
-document.getElementById('ex').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,4);this.value=v.length>2?v.slice(0,2)+' / '+v.slice(2):v};
-document.getElementById('go').onclick=function(){var e=document.getElementById('er'),g=function(i){return document.getElementById(i).value.trim()};e.textContent='';
-if(!(window.JV&&JV.loggedIn)){if(!/^\S+@\S+\.\S+$/.test(g('em'))){e.textContent='Please enter a valid email.';return}if(g('pw1').length<8){e.textContent='Password must be at least 8 characters.';return}}
-if(g('cn').replace(/\s/g,'').length<13){e.textContent='Please enter your card number.';return}if(g('ex').length<7){e.textContent='Please enter the expiry as MM / YY.';return}if(g('cv').length<3){e.textContent='Please enter the CVC.';return}if(!g('nm')){e.textContent='Please enter the name on card.';return}
+document.getElementById('go').onclick=function(){var e=document.getElementById('er'),btn=this,g=function(i){return document.getElementById(i).value.trim()};e.textContent='';
+var out=!(window.JV&&JV.loggedIn);
+if(out){if(!/^\S+@\S+\.\S+$/.test(g('em'))){e.textContent='Please enter a valid email.';return}if(g('pw1').length<8||!/\d/.test(g('pw1'))||!/[a-z]/i.test(g('pw1'))){e.textContent='Password needs 8+ characters with letters and a number.';return}}
 if(!document.getElementById('tc').checked){e.textContent='Please accept the terms to continue.';return}
-/* DEMO: replace with your real payment + account call */localStorage.setItem('jv_auth','1');document.getElementById('ckg').style.display='none';document.getElementById('ok').style.display='block';window.scrollTo({top:0,behavior:'smooth'})};
+btn.disabled=true;btn.textContent='Please wait...';
+function fail(m){e.textContent=m;btn.disabled=false;btn.textContent='Start free trial'}
+function pay(){JV.api('/billing/checkout',{plan:q==='y'?'yearly':q}).then(function(r){if(r.ok&&r.data.url){location.href=r.data.url}else fail(r.msg)})}
+if(out){JV.api('/auth/register',{name:g('em').split('@')[0],email:g('em'),password:g('pw1'),terms:true}).then(function(r){if(r.ok)pay();else fail(r.msg)})}else pay()};
+
 })();
 var mb=document.getElementById('menu'),mn=document.getElementById('mnav');mb.onclick=function(){var o=mn.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
 </script>

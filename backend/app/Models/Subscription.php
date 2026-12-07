@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Subscription extends Model
 {
-    protected $fillable = ['user_id', 'plan', 'status', 'trial_ends_at', 'renews_at', 'cancelled_at', 'stripe_id'];
+    protected $fillable = ['user_id', 'plan', 'status', 'trial_ends_at', 'renews_at', 'cancelled_at', 'provider_id'];
 
     protected function casts(): array
     {
